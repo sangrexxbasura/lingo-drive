@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LingoDrive">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+<title>LingoDrive（試作）</title>
+</head>
+<body>
+<header>
+  <h1>LingoDrive <small>試作</small></h1>
+  <select id="lang">
+    <option value="en">英語</option>
+    <option value="ko">韓国語</option>
+    <option value="both">両方</option>
+  </select>
+</header>
+
+<main>
+  <!-- 自動再生 -->
+  <section id="tab-play" class="tab active">
+    <p class="hint">空車のとき用。ボタンを1回押すと、日本語 → 考える間 → 外国語2回 の順に流れ続けます。<br>画面は触らずに聞いて、声に出してまねてください。</p>
+    <div id="play-now" class="now">
+      <div id="play-ja" class="big-ja">—</div>
+      <div id="play-target" class="big-target"></div>
+      <div id="play-kana" class="kana"></div>
+      <div id="play-count" class="count"></div>
+    </div>
+    <button id="play-btn" class="huge">▶ 再生</button>
+    <details class="settings">
+      <summary>再生の設定</summary>
+      <label>考える間 <input type="range" id="think" min="1" max="8" step="0.5" value="3"> <span id="think-v"></span>秒</label>
+      <label>英語の速さ <input type="range" id="rate-en" min="0.5" max="1.2" step="0.05" value="0.9"> <span id="rate-en-v"></span></label>
+      <label>韓国語の速さ <input type="range" id="rate-ko" min="0.5" max="1.2" step="0.05" value="0.8"> <span id="rate-ko-v"></span></label>
+      <label>1回に流す新しい言葉 <input type="number" id="new-per" min="0" max="50" value="10"> 個</label>
+    </details>
+  </section>
+
+  <!-- 単語帳 -->
+  <section id="tab-cards" class="tab">
+    <p class="hint">付け待ち・休憩のとき用。日本語を見て、言えるか試してからめくります。</p>
+    <div id="card-stats" class="count"></div>
+    <div id="card" class="card">
+      <div id="card-ja" class="big-ja"></div>
+      <div id="card-back" class="hidden">
+        <div id="card-target" class="big-target"></div>
+        <div id="card-kana" class="kana"></div>
+      </div>
+    </div>
+    <div id="card-actions">
+      <button id="flip-btn" class="wide">めくる</button>
+      <div id="grade-btns" class="grades hidden">
+        <button data-g="0" class="again">もう一回</button>
+        <button data-g="1" class="good">OK</button>
+        <button data-g="2" class="easy">簡単</button>
+      </div>
+      <button id="speak-btn" class="ghost">🔊 もう一度聞く</button>
+    </div>
+  </section>
+
+  <!-- 一覧 -->
+  <section id="tab-list" class="tab">
+    <div id="list-count" class="count"></div>
+    <ul id="list"></ul>
+  </section>
+
+  <!-- 自分の情報・取り込み -->
+  <section id="tab-me" class="tab">
+    <h2>自分の暮らし</h2>
+    <p class="hint">ここに書いた内容をもとに、Claude に単語・例文を作ってもらいます。</p>
+    <label>仕事<textarea id="p-job" rows="2"></textarea></label>
+    <label>家族構成<textarea id="p-family" rows="2"></textarea></label>
+    <label>1日の過ごし方・生活スタイル<textarea id="p-life" rows="3"></textarea></label>
+    <label>趣味・好きなこと<textarea id="p-hobby" rows="2"></textarea></label>
+    <label>話したい相手・場面<textarea id="p-scene" rows="2"></textarea></label>
+    <label>作る数 <input type="number" id="p-num" min="10" max="200" value="50"> 個</label>
+    <button id="copy-prompt" class="wide">Claude への頼み文をコピー</button>
+    <p class="hint">コピーした文を Claude アプリに貼って送ると、データが返ってきます。それを下に貼って「取り込む」を押します。</p>
+
+    <h2>取り込み</h2>
+    <textarea id="import-box" rows="6" placeholder='[{"ja":"…","en":"…","ko":"…","ko_kana":"…","cat":"…"}]'></textarea>
+    <button id="import-btn" class="wide">取り込む</button>
+    <p id="import-msg" class="hint"></p>
+
+    <h2>その他</h2>
+    <button id="reset-progress" class="ghost">覚えた記録を消す</button>
+    <button id="reset-all" class="ghost danger">取り込んだ言葉と記録をすべて消す</button>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="play" class="active">🚕<span>自動再生</span></button>
+  <button data-tab="cards">🃏<span>単語帳</span></button>
+  <button data-tab="list">📋<span>一覧</span></button>
+  <button data-tab="me">👤<span>自分・取込</span></button>
+</nav>
+
+<div id="toast" class="toast hidden"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
