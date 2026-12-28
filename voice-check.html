@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>声の聞き比べ（使い捨て）</title>
+<style>
+  body { font-family: -apple-system, sans-serif; margin: 0; padding: 16px; line-height: 1.6; }
+  h2 { font-size: 16px; margin: 20px 0 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { font-size: 28px; padding: 10px 18px; border: 1px solid #999; border-radius: 10px; background: #f4f4f4; }
+  .note { color: #555; font-size: 14px; }
+  #voices { background: #eef; padding: 8px; border-radius: 8px; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1 style="font-size:18px">韓国語の声の聞き比べ（使い捨て）</h1>
+<p class="note">ボタンを押して聞いてください。<b>どれが変・同じに聞こえる・読めていない</b>ものを、あとで教えてください。音が出ないときは、消音スイッチと音量を確かめてください。</p>
+<div id="voices"></div>
+<div id="groups"></div>
+<script>
+const GROUPS = [
+  ["母音（単独）", ["아", "어", "오", "우", "으", "이"]],
+  ["母音 や行", ["야", "여", "요", "유"]],
+  ["息の強さ（ㄱ ㅋ ㄲ）", ["가", "카", "까"]],
+  ["息の強さ（ㄷ ㅌ ㄸ）", ["다", "타", "따"]],
+  ["息の強さ（ㅂ ㅍ ㅃ）", ["바", "파", "빠"]],
+  ["息の強さ（ㅈ ㅊ ㅉ）", ["자", "차", "짜"]],
+  ["1文字だけ（字の名前としてどう読まれる？）", ["ㄱ", "ㅏ", "ㅎ"]],
+  ["パッチム（ㄴ ㅁ ㅇ）", ["안", "암", "앙"]],
+  ["パッチム（ㅅ ㄷ）", ["앗", "앋"]],
+];
+let voice = null;
+function pick() {
+  const all = speechSynthesis.getVoices().filter((v) => v.lang.replace("_", "-").startsWith("ko"));
+  voice = all.find((v) => /premium|enhanced|拡張/i.test(v.name)) || all.find((v) => v.localService) || all[0] || null;
+  document.getElementById("voices").textContent = all.length
+    ? "韓国語の声: " + all.map((v) => v.name).join(" / ") + "（使う声: " + voice.name + "）"
+    : "韓国語の声が見つかりません";
+}
+pick(); speechSynthesis.onvoiceschanged = pick;
+function say(t) {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = "ko-KR"; u.rate = 0.8; if (voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}
+const root = document.getElementById("groups");
+for (const [name, list] of GROUPS) {
+  const h = document.createElement("h2"); h.textContent = name; root.appendChild(h);
+  const row = document.createElement("div"); row.className = "row"; root.appendChild(row);
+  for (const t of list) {
+    const b = document.createElement("button"); b.textContent = t; b.onclick = () => say(t); row.appendChild(b);
+  }
+}
+</script>
+</body>
+</html>

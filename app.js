@@ -14,7 +14,7 @@
   let srs = store.get("srs", {});     // "id:lang" -> {due, ivl, ease, reps}
   let heard = store.get("heard", {}); // id -> 自動再生で聞いた回数
   const settings = Object.assign(
-    { lang: "en", think: 3, rateEn: 0.9, rateKo: 0.8, newPer: 10 },
+    { lang: "ko", think: 3, rateEn: 0.9, rateKo: 0.8, newPer: 10 },
     store.get("settings", {})
   );
   const saveSettings = () => store.set("settings", settings);
@@ -60,9 +60,9 @@
 
   function buildPlayQueue() {
     const now = Date.now(), langs = langsOf(), cards = deck();
-    const due = cards.filter((c) => langs.some((l) => srs[c.id + ":" + l] && srs[c.id + ":" + l].due <= now));
+    const due = cards.filter((c) => langs.some((l) => c[l] && srs[c.id + ":" + l] && srs[c.id + ":" + l].due <= now));
     const fresh = cards
-      .filter((c) => langs.every((l) => !srs[c.id + ":" + l]))
+      .filter((c) => langs.some((l) => c[l]) && langs.every((l) => !srs[c.id + ":" + l]))
       .sort((a, b) => (heard[a.id] || 0) - (heard[b.id] || 0))
       .slice(0, settings.newPer);
     let q = due.concat(fresh);
@@ -291,6 +291,23 @@
   $("#reset-all").onclick = () => {
     if (!confirm("取り込んだ言葉と記録をすべて消します。よろしいですか？")) return;
     store.set("imported", []); srs = {}; heard = {}; store.set("srs", srs); store.set("heard", heard); store.set("newToday", null);
+    store.set("hangul", null);
     renderList(); toast("すべて消しました");
+    if (window.HangulUI) window.HangulUI.render();
+  };
+
+  // ---------- ハングルの画面に渡す橋 ----------
+  window.LD = {
+    speak,
+    hasVoice: (lang) => typeof speechSynthesis !== "undefined" && !!voices[lang],
+    toast,
+    store,
+    addCards(cards) {
+      const list = store.get("imported", []);
+      const have = new Set(list.map((c) => c.id).concat(window.STARTER_DECK.map((_, i) => "s" + i)));
+      const add = cards.filter((c) => !have.has(c.id));
+      if (add.length) { store.set("imported", list.concat(add)); renderList(); }
+      return add.length;
+    },
   };
 })();

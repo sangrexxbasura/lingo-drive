@@ -21,8 +21,11 @@
 </header>
 
 <main>
+  <!-- ハングル -->
+  <section id="tab-hangul" class="tab active"><div id="hangul-root"></div></section>
+
   <!-- 自動再生 -->
-  <section id="tab-play" class="tab active">
+  <section id="tab-play" class="tab">
     <p class="hint">空車のとき用。ボタンを1回押すと、日本語 → 考える間 → 外国語2回 の順に流れ続けます。<br>画面は触らずに聞いて、声に出してまねてください。</p>
     <div id="play-now" class="now">
       <div id="play-ja" class="big-ja">—</div>
@@ -93,7 +96,8 @@
 </main>
 
 <nav>
-  <button data-tab="play" class="active">🚕<span>自動再生</span></button>
+  <button data-tab="hangul" class="active">🔤<span>ハングル</span></button>
+  <button data-tab="play">🚕<span>自動再生</span></button>
   <button data-tab="cards">🃏<span>単語帳</span></button>
   <button data-tab="list">📋<span>一覧</span></button>
   <button data-tab="me">👤<span>自分・取込</span></button>
@@ -101,6 +105,9 @@
 
 <div id="toast" class="toast hidden"></div>
 <script src="data.js"></script>
+<script src="hangul-data.js"></script>
+<script src="hangul-logic.js"></script>
 <script src="app.js"></script>
+<script src="hangul-ui.js"></script>
 </body>
 </html>
