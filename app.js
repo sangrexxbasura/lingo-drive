@@ -105,8 +105,13 @@
       return;
     }
     playing = true; btn.textContent = "■ 止める"; btn.classList.add("stop");
-    try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {}
+    // iPhone は、ボタンを押した直後に始めない読み上げを無音で捨てる。先に読み上げを始め、画面を明るく保つ頼みは待たない
     playLoop();
+    try {
+      navigator.wakeLock?.request("screen").then((l) => {
+        if (playing) wakeLock = l; else l.release().catch(() => {});
+      }, () => {});
+    } catch {}
   }
 
   // ---------- 単語帳（忘れかけたころにもう一度出す） ----------
