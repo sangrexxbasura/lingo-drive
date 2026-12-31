@@ -95,3 +95,4 @@ nav button.active::before { content: ""; position: absolute; top: -1px; left: 30
 .hg-opt.wrong { background: var(--again); border-color: var(--again); color: #2a0e09; font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.set-row { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 10px; }

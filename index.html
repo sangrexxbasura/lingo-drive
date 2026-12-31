@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="LingoDrive">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <title>LingoDrive（試作）</title>
 </head>
 <body>
@@ -33,6 +33,13 @@
       <div id="play-kana" class="kana"></div>
       <div id="play-count" class="count"></div>
     </div>
+    <label class="set-row">言葉のセット
+      <select id="set">
+        <option value="easy">やさしい言葉</option>
+        <option value="work">仕事の文</option>
+        <option value="all">すべて</option>
+      </select>
+    </label>
     <button id="play-btn" class="huge">再生</button>
     <details class="settings">
       <summary>再生の設定</summary>
@@ -105,9 +112,10 @@
 
 <div id="toast" class="toast hidden"></div>
 <script src="data.js?v=2"></script>
+<script src="easy-data.js?v=3"></script>
 <script src="hangul-data.js?v=2"></script>
 <script src="hangul-logic.js?v=2"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 <script src="hangul-ui.js?v=2"></script>
 </body>
 </html>

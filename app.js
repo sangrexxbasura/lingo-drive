@@ -9,17 +9,20 @@
   // ---------- データ ----------
   function deck() {
     const starter = window.STARTER_DECK.map((c, i) => ({ ...c, id: "s" + i }));
-    return starter.concat(store.get("imported", []));
+    const easy = (window.EASY_DECK || []).map((c, i) => ({ ...c, id: "e" + i }));
+    return starter.concat(easy, store.get("imported", []));
   }
   let srs = store.get("srs", {});     // "id:lang" -> {due, ivl, ease, reps}
   let heard = store.get("heard", {}); // id -> 自動再生で聞いた回数
   const settings = Object.assign(
-    { lang: "ko", think: 3, rateEn: 0.9, rateKo: 0.8, newPer: 10 },
+    { lang: "ko", set: "easy", think: 3, rateEn: 0.9, rateKo: 0.8, newPer: 10 },
     store.get("settings", {})
   );
   const saveSettings = () => store.set("settings", settings);
   const langsOf = () => (settings.lang === "both" ? ["en", "ko"] : [settings.lang]);
   const DAY = 86400000;
+  // 自動再生で使う言葉のセット: easy=やさしい言葉（id が e）、work=それ以外（仕事の文・取り込み）、all=全部
+  const inSet = (c) => settings.set === "all" || (settings.set === "easy") === c.id.startsWith("e");
 
   function toast(msg) {
     const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden");
@@ -59,7 +62,7 @@
   let playing = false, wakeLock = null;
 
   function buildPlayQueue() {
-    const now = Date.now(), langs = langsOf(), cards = deck();
+    const now = Date.now(), langs = langsOf(), cards = deck().filter(inSet);
     const due = cards.filter((c) => langs.some((l) => c[l] && srs[c.id + ":" + l] && srs[c.id + ":" + l].due <= now));
     const fresh = cards
       .filter((c) => langs.some((l) => c[l]) && langs.every((l) => !srs[c.id + ":" + l]))
@@ -266,6 +269,8 @@
   document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
 
   $("#lang").value = settings.lang;
+  $("#set").value = settings.set;
+  $("#set").onchange = (e) => { settings.set = e.target.value; saveSettings(); };
   $("#lang").onchange = (e) => { settings.lang = e.target.value; saveSettings(); sessionAgain = []; showCard(); renderList(); };
 
   const bindRange = (id, key, fmt = (v) => v) => {
