@@ -100,11 +100,11 @@
     const btn = $("#play-btn");
     if (playing) {
       playing = false; speechSynthesis.cancel();
-      btn.textContent = "▶ 再生"; btn.classList.remove("stop");
+      btn.textContent = "再生"; btn.classList.remove("stop");
       if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
       return;
     }
-    playing = true; btn.textContent = "■ 止める"; btn.classList.add("stop");
+    playing = true; btn.textContent = "止める"; btn.classList.add("stop");
     // iPhone は、ボタンを押した直後に始めない読み上げを無音で捨てる。先に読み上げを始め、画面を明るく保つ頼みは待たない
     playLoop();
     try {
@@ -136,7 +136,7 @@
     $("#grade-btns").classList.add("hidden");
     $("#flip-btn").classList.remove("hidden");
     if (!cur) {
-      $("#card-ja").textContent = "今日の分は終わりです 🎉";
+      $("#card-ja").textContent = "今日の分は終わりです";
       $("#flip-btn").classList.add("hidden");
       return;
     }

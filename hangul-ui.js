@@ -41,7 +41,7 @@
       row.append(
         el("span", "hg-no", String(st.no)),
         (() => { const d = el("span", "hg-main"); d.append(el("b", null, st.title), el("small", null, st.chars.map((c) => c.ch).join("  "))); return d; })(),
-        el("span", "hg-state", done ? "合格" : open ? "挑戦中" : "🔒")
+        el("span", "hg-state", done ? "合格" : open ? "挑戦中" : "未解放")
       );
       root.append(row);
     }
@@ -65,7 +65,7 @@
     root.append(tips, el("h2", null, "聞き比べ"), el("p", "hint", "押すと、順番に聞かせます。違いを耳で確かめてください。"));
     for (const c of st.compare) {
       const row = el("button", "hg-cmp", null, () => playSeq(c.items));
-      row.append(el("b", null, "▶ " + c.title), el("small", null, c.items.map((it) => it.label).join("  /  ")));
+      row.append(el("b", null, c.title), el("small", null, c.items.map((it) => it.label).join("  /  ")));
       root.append(row);
     }
     root.append(button("クイズに進む", "wide", () => startQuiz(st.no)));
@@ -84,7 +84,7 @@
     root.append(el("div", "count", cur.extra ? "まちがえた問題をもう一度" : `第 ${q.i + 1} / ${q.total} 問`));
     const box = el("div", "card");
     if (cur.kind === "hear") {
-      box.append(el("div", "hint", "聞こえた音の文字は？"), button("🔊 聞く", "wide", () => { stopSound(); LD.speak(cur.say, "ko"); }));
+      box.append(el("div", "hint", "聞こえた音の文字は？"), button("聞く", "wide", () => { stopSound(); LD.speak(cur.say, "ko"); }));
       setTimeout(() => { if (view.screen === "quiz" && view.quiz === q && q.qs[q.i] === cur) LD.speak(cur.say, "ko"); }, 150);
     } else {
       box.append(el("div", "hint", "この文字の音は？"), el("div", "hg-ch big", cur.ch));
@@ -102,7 +102,7 @@
         b.classList.add(right ? "right" : "wrong");
         if (!right) opts.children[cur.answer].classList.add("right");
         fb.className = "hg-fb " + (right ? "right" : "wrong");
-        fb.textContent = right ? "⭕ 正解！" : `❌ 不正解　正解は「${cur.options[cur.answer]}」`;
+        fb.textContent = right ? "正解" : `不正解　正解は「${cur.options[cur.answer]}」`;
         if (!right) { stopSound(); LD.speak(cur.say, "ko"); }
         if (!cur.extra) {
           if (right) q.correct++; else q.qs.push({ ...cur, extra: true });

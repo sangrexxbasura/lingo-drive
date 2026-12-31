@@ -3,7 +3,7 @@
   "short_name": "LingoDrive",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#111418",
-  "theme_color": "#111418",
+  "background_color": "#0d0f12",
+  "theme_color": "#0d0f12",
   "lang": "ja"
 }
