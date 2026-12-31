@@ -177,19 +177,19 @@
 
   // ---------- 一覧 ----------
   function renderList() {
-    const cards = deck();
+    const langs = langsOf(), cards = deck().filter((c) => langs.some((l) => c[l]));
     $("#list-count").textContent = `全部で ${cards.length} 個`;
     $("#list").innerHTML = "";
     for (const c of cards) {
       const li = document.createElement("li");
-      const st = ["en", "ko"].map((l) => srs[c.id + ":" + l]).filter(Boolean);
+      const st = langs.filter((l) => c[l]).map((l) => srs[c.id + ":" + l]).filter(Boolean);
       const meta = st.length ? `次の復習: ${new Date(Math.min(...st.map((s) => s.due))).toLocaleDateString("ja-JP")}` : "まだ覚えていない";
       li.innerHTML = `<div class="ja"></div><div class="en"></div><div class="ko"></div><div class="meta"></div>`;
       li.querySelector(".ja").textContent = c.ja;
-      li.querySelector(".en").textContent = c.en || "";
-      li.querySelector(".ko").textContent = c.ko ? `${c.ko}（${c.ko_kana || ""}）` : "";
+      li.querySelector(".en").textContent = langs.includes("en") ? c.en || "" : "";
+      li.querySelector(".ko").textContent = langs.includes("ko") && c.ko ? `${c.ko}（${c.ko_kana || ""}）` : "";
       li.querySelector(".meta").textContent = `${c.cat || ""} ・ ${meta}`;
-      li.onclick = () => { speechSynthesis.cancel(); langsOf().forEach((l) => c[l] && speak(c[l], l)); };
+      li.onclick = () => { speechSynthesis.cancel(); langs.forEach((l) => c[l] && speak(c[l], l)); };
       $("#list").appendChild(li);
     }
   }
